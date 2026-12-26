@@ -1,0 +1,46 @@
+{
+  "players": {
+    "alex-martin": {
+      "id": "alex-martin",
+      "name": "Alex Martin",
+      "job": "Sans emploi",
+      "bank": 24500,
+      "cash": 850,
+      "level": 1,
+      "health": 100,
+      "inventory": [
+        "Carte",
+        "Téléphone",
+        "Clés"
+      ],
+      "vehicle": {
+        "name": "Albion X7",
+        "fuel": 68,
+        "condition": 92,
+        "plate": "AB-427-NR",
+        "owned": true
+      },
+      "properties": [],
+      "x": 0,
+      "y": 0,
+      "updatedAt": 1798285759855
+    }
+  },
+  "transactions": [],
+  "sanctions": [],
+  "logs": [
+    {
+      "id": "mtacquws",
+      "type": "connexion",
+      "text": "Alex Martin a rejoint Nova City",
+      "time": "2026-12-26T11:49:19.855Z"
+    },
+    {
+      "id": "9xbfxzlr",
+      "type": "connexion",
+      "text": "Alex Martin a rejoint Nova City",
+      "time": "2026-12-26T11:49:17.531Z"
+    }
+  ],
+  "announcements": []
+}
