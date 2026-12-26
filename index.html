@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#111b1b">
+<title>Real Life RP — Rivière-sur-Mer</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="manifest" href="manifest.json"><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="game">
+  <canvas id="world" aria-label="Ville de Rivière-sur-Mer"></canvas>
+  <div class="vignette"></div>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">R</span><div><b>RIVIÈRE</b><small>REAL LIFE RP</small></div></div>
+    <div class="clock"><b id="time">08:00</b><small id="date">LUN. 01 JUIN</small></div>
+    <button class="icon-btn" id="save-btn" aria-label="Sauvegarder">▣</button>
+  </header>
+  <section class="status-card">
+    <div class="identity"><span class="avatar">A</span><div><b id="player-name">Alex Martin</b><small id="current-job">Sans emploi</small></div></div>
+    <div class="cash"><small>PORTEFEUILLE</small><b id="cash">1 250 €</b></div>
+    <div class="needs" id="needs"></div>
+  </section>
+  <div class="location"><span class="pin">⌖</span><div><b id="place">Place des Tilleuls</b><small id="weather">☀  Ensoleillé · 21°</small></div></div>
+  <div class="toast" id="toast"></div>
+  <div class="interaction" id="interaction"><span>⌕</span><div><small>À PROXIMITÉ</small><b id="nearby-label">Explorer la ville</b></div><button id="interact-btn">AGIR <span>›</span></button></div>
+  <div class="left-controls"><button class="circle-btn" id="zoom-in">＋</button><button class="circle-btn" id="zoom-out">−</button><button class="circle-btn" id="run-btn">↗</button></div>
+  <div class="right-controls"><button class="action-btn" id="vehicle-btn"><span>🚘</span><small>MONTER</small></button><button class="action-btn" id="phone-btn"><span>▦</span><small>TÉLÉPHONE</small></button></div>
+  <div class="joystick" id="joystick"><div class="joy-ring"><div class="joy-knob" id="joy-knob"></div></div><small>SE DÉPLACER</small></div>
+  <nav class="quick-nav"><button data-app="map"><span>⌖</span>GPS</button><button data-app="work"><span>▤</span>TRAVAIL</button><button data-app="bank"><span>€</span>BANQUE</button><button data-app="housing"><span>⌂</span>CHEZ MOI</button></nav>
+  <div class="phone-shade" id="phone-shade"><section class="phone-panel"><div class="phone-notch"></div><div class="phone-head"><div><small>RIVIÈRE MOBILE</small><h2 id="phone-title">Bonjour, Alex</h2></div><button id="close-phone">×</button></div><div id="phone-content" class="phone-content"></div><div class="phone-tabs"><button data-app="home"><span>⌂</span>Accueil</button><button data-app="map"><span>⌖</span>GPS</button><button data-app="work"><span>▤</span>Emploi</button><button data-app="bank"><span>€</span>Banque</button><button data-app="social"><span>◉</span>Social</button></div></section></div>
+  <div class="dialog-shade" id="dialog-shade"><section class="dialog"><button class="dialog-close" id="dialog-close">×</button><div id="dialog-content"></div></section></div>
+  <div class="help-pill" id="help">Touchez la ville pour marcher · Glissez le joystick pour vous déplacer</div>
+</main>
+<script src="game.js"></script>
+</body></html>
