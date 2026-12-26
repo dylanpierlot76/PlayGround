@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0f766e"/>
+      <stop offset="0.5" stop-color="#0e7490"/>
+      <stop offset="1" stop-color="#0b1220"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.75" cy="0.18" r="0.65">
+      <stop offset="0" stop-color="#5eead4" stop-opacity="0.5"/>
+      <stop offset="1" stop-color="#5eead4" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#g)"/>
+  <rect width="512" height="512" fill="url(#glow)"/>
+  <g fill="#082f3a" opacity="0.55">
+    <rect x="36" y="356" width="62" height="156" rx="8"/>
+    <rect x="110" y="306" width="70" height="206" rx="8"/>
+    <rect x="192" y="384" width="54" height="128" rx="8"/>
+    <rect x="258" y="332" width="78" height="180" rx="8"/>
+    <rect x="348" y="290" width="64" height="222" rx="8"/>
+    <rect x="424" y="370" width="52" height="142" rx="8"/>
+  </g>
+  <g fill="#5eead4" opacity="0.75">
+    <rect x="122" y="322" width="14" height="14" rx="3"/><rect x="148" y="322" width="14" height="14" rx="3"/>
+    <rect x="122" y="350" width="14" height="14" rx="3"/><rect x="148" y="350" width="14" height="14" rx="3"/>
+    <rect x="276" y="350" width="16" height="16" rx="3"/><rect x="304" y="350" width="16" height="16" rx="3"/>
+    <rect x="362" y="310" width="14" height="14" rx="3"/><rect x="386" y="310" width="14" height="14" rx="3"/>
+    <rect x="362" y="340" width="14" height="14" rx="3"/><rect x="386" y="340" width="14" height="14" rx="3"/>
+  </g>
+  <text x="256" y="132" text-anchor="middle" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="38" font-weight="800" letter-spacing="8" fill="#ccfbf1">REAL LIFE</text>
+  <text x="256" y="312" text-anchor="middle" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="210" font-weight="900" letter-spacing="-6" fill="#ffffff">RP</text>
+</svg>

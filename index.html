@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1220">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="description" content="Real Life RP — simulation de vie et monde ouvert sur Android. Travaillez, conduisez, investissez et écrivez votre histoire à Nova-Vie.">
+  <title>Real Life RP — Nova-Vie</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <canvas id="game" aria-label="Monde ouvert de Nova-Vie"></canvas>
+
+  <!-- ÉCRAN TITRE -->
+  <section id="startScreen" class="start-screen">
+    <div class="start-shade"></div>
+    <div class="start-topline">
+      <span class="live-dot"></span> NOVA-VIE · MONDE OUVERT 2D
+      <span class="start-version">v1.0</span>
+    </div>
+    <div class="start-content">
+      <div class="start-kicker">SIMULATION DE VIE · RP · ANDROID</div>
+      <h1 class="logo" aria-label="Real Life RP"><span>REAL LIFE</span><em>RP</em></h1>
+      <p class="tagline">VOTRE VILLE. VOTRE VIE. VOTRE HISTOIRE.</p>
+      <p class="start-desc">Incarnez <b>Alex Moreau</b> à Nova-Vie : travaillez, conduisez, achetez votre logement, créez votre entreprise, tissez des liens et écrivez votre propre histoire.</p>
+      <div class="start-actions">
+        <button id="btnPlay" class="btn btn-primary" aria-label="Play">
+          <span class="btn-play-icon">▶</span>
+          <span class="btn-label"><b id="btnPlayLabel">Jouer</b><small id="btnPlaySub">Commencer votre vie à Nova-Vie</small></span>
+        </button>
+        <button id="btnNew" class="btn btn-ghost">✨ Personnaliser mon personnage</button>
+      </div>
+      <div class="start-features">
+        <div class="feature"><span>🏙️</span><b>Ville vivante</b><small>9 quartiers · 60+ lieux</small></div>
+        <div class="feature"><span>👥</span><b>48 PNJ autonomes</b><small>Travail, amour, mémoire</small></div>
+        <div class="feature"><span>💼</span><b>62 métiers</b><small>Missions & promotions</small></div>
+        <div class="feature"><span>📱</span><b>Smartphone intégré</b><small>Banque, emplois, immobilier</small></div>
+      </div>
+    </div>
+    <div class="start-footer">
+      <span>📶 100 % hors ligne</span><span>💾 Sauvegarde automatique</span><span>📱 Tactile & clavier</span>
+    </div>
+  </section>
+
+  <!-- HUD DE JEU -->
+  <div id="hud" class="hud hidden">
+    <div class="hud-top-left">
+      <button id="profileCard" class="profile-card" aria-label="Ouvrir le menu du personnage">
+        <canvas id="avatarCanvas" width="96" height="96"></canvas>
+        <div class="profile-main">
+          <div class="profile-name-row"><strong id="hudName">Alex Moreau</strong><span id="hudLevel" class="level-chip">Niv. 1</span></div>
+          <div id="hudJob" class="profile-job">Livreur · Pizzeria Bella</div>
+          <div class="profile-money"><span id="hudMoney">2 100 €</span><small id="hudCash">dont 250 € espèces</small></div>
+        </div>
+        <span class="profile-menu-dots">⋮</span>
+      </button>
+      <div class="needs-card" id="needsCard">
+        <div class="need" data-need="energy"><span>⚡</span><div class="need-track"><i id="needEnergy"></i></div></div>
+        <div class="need" data-need="hunger"><span>🍽️</span><div class="need-track"><i id="needHunger"></i></div></div>
+        <div class="need" data-need="thirst"><span>💧</span><div class="need-track"><i id="needThirst"></i></div></div>
+        <div class="need" data-need="hygiene"><span>🚿</span><div class="need-track"><i id="needHygiene"></i></div></div>
+        <div class="need" data-need="mood"><span>😊</span><div class="need-track"><i id="needMood"></i></div></div>
+      </div>
+      <div id="objectiveCard" class="objective-card">
+        <div class="objective-head"><span>🎯 OBJECTIF</span><small id="objectiveCount">0/6</small></div>
+        <div id="objectiveText" class="objective-text">Ouvrez votre téléphone</div>
+        <div class="objective-dots" id="objectiveDots"></div>
+      </div>
+    </div>
+
+    <div class="hud-top-center">
+      <div id="timePill" class="time-pill">
+        <span id="timeIcon">☀️</span>
+        <div><b id="clockText">Mar. 12 mai · 09:10</b><small id="weatherText">Ensoleillé · 22°C · Centre-ville</small></div>
+      </div>
+      <div id="missionTracker" class="mission-tracker hidden">
+        <div class="mission-tracker-head"><span>💼 <b id="missionTitle">Mission</b></span><span id="missionTimer">01:30</span></div>
+        <div id="missionDesc" class="mission-desc">Rejoignez le point de livraison.</div>
+        <div class="mission-progress"><i id="missionProgress"></i></div>
+      </div>
+    </div>
+
+    <div class="hud-top-right">
+      <div class="hud-top-buttons">
+        <button id="menuBtn" class="round-btn" aria-label="Menu">☰</button>
+        <button id="phoneBtn" class="round-btn phone-btn" aria-label="Téléphone">📱<span id="phoneBadge" class="badge hidden">1</span></button>
+      </div>
+      <button id="minimapWrap" class="minimap-wrap" aria-label="Ouvrir le GPS">
+        <canvas id="minimap" width="220" height="168"></canvas>
+        <div class="minimap-footer"><span id="districtLabel">Centre-ville</span><span id="minimapCoords">1180 · 985</span></div>
+      </button>
+      <div class="zoom-row">
+        <button id="zoomOut" class="mini-btn" aria-label="Dézoomer">−</button>
+        <button id="zoomIn" class="mini-btn" aria-label="Zoomer">+</button>
+      </div>
+    </div>
+
+    <div id="contextPrompt" class="context-prompt hidden"><kbd>E</kbd><span id="contextPromptText">Entrer</span></div>
+    <div id="speedo" class="speedo hidden"><b id="speedValue">0</b><small>km/h</small><span id="fuelBar"><i id="fuelFill"></i></span></div>
+
+    <div id="joystick" class="joystick" aria-label="Joystick de déplacement">
+      <div class="joystick-ring"></div>
+      <div id="joystickKnob" class="joystick-knob"></div>
+      <span class="joystick-hint">DÉPLACER</span>
+    </div>
+
+    <div id="actions" class="actions">
+      <button id="runBtn" class="action-btn small" aria-label="Courir"><span>🏃</span><small>Courir</small></button>
+      <button id="vehicleBtn" class="action-btn small" aria-label="Véhicule"><span>🚗</span><small>Véhicule</small></button>
+      <button id="interactBtn" class="action-btn primary" aria-label="Interagir"><span id="interactIcon">✋</span><small id="interactLabel">Interagir</small></button>
+    </div>
+
+    <div id="desktopHints" class="desktop-hints">
+      <span><kbd>ZQSD</kbd> / <kbd>WASD</kbd> se déplacer</span><span><kbd>Maj</kbd> courir</span><span><kbd>E</kbd> interagir</span><span><kbd>F</kbd> véhicule</span><span><kbd>P</kbd> téléphone</span>
+    </div>
+    <div id="saveIndicator" class="save-indicator"><span class="save-dot"></span><span id="saveText">Sauvegarde auto</span></div>
+    <div id="toasts" class="toasts" aria-live="polite"></div>
+  </div>
+
+  <!-- TÉLÉPHONE -->
+  <div id="phoneOverlay" class="overlay hidden" role="dialog" aria-label="Téléphone">
+    <div class="phone-shell">
+      <div class="phone-notch"></div>
+      <div class="phone-status"><span id="phoneClock">09:10</span><span class="phone-status-icons">📶 🔋 87%</span></div>
+      <div id="phoneScreen" class="phone-screen"></div>
+      <button id="phoneClose" class="phone-home-bar" aria-label="Fermer le téléphone"></button>
+    </div>
+  </div>
+
+  <!-- INTÉRIEUR -->
+  <div id="interiorOverlay" class="overlay hidden" role="dialog" aria-label="Intérieur">
+    <div class="interior-panel">
+      <div class="interior-head">
+        <div class="interior-title"><span id="interiorIcon">🏦</span><div><b id="interiorName">Banque Nova</b><small id="interiorSub">Centre-ville</small></div></div>
+        <button id="interiorClose" class="close-btn" aria-label="Sortir">✕</button>
+      </div>
+      <div class="interior-body">
+        <div class="interior-canvas-wrap"><canvas id="interiorCanvas" width="900" height="560"></canvas><div class="interior-exit-hint">🚪 Sortie en bas</div></div>
+        <div class="interior-side">
+          <div id="interiorPeople" class="interior-people"></div>
+          <div id="interiorActions" class="interior-actions"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DIALOGUE PNJ -->
+  <div id="dialogueOverlay" class="overlay hidden" role="dialog" aria-label="Dialogue">
+    <div class="dialogue-panel">
+      <div class="dialogue-head">
+        <canvas id="dialogueAvatar" width="112" height="112"></canvas>
+        <div class="dialogue-id"><b id="dialogueName">Camille Laurent</b><small id="dialogueMeta">28 ans · Serveuse · Café Lumière</small><div id="dialogueEmotion" class="emotion-chip">😊 Sereine</div></div>
+        <button id="dialogueClose" class="close-btn" aria-label="Fermer">✕</button>
+      </div>
+      <div class="dialogue-relation"><span id="dialogueRelLabel">Inconnu(e)</span><div class="rel-track"><i id="dialogueRelBar"></i></div><small id="dialogueRelValue">0%</small></div>
+      <div id="dialogueText" class="dialogue-text">Salut ! Comment ça va ?</div>
+      <div id="dialogueProfile" class="dialogue-profile"></div>
+      <div id="dialogueActions" class="dialogue-actions"></div>
+    </div>
+  </div>
+
+  <!-- MISSION -->
+  <div id="missionOverlay" class="overlay hidden" role="dialog" aria-label="Mission de travail">
+    <div class="mission-panel">
+      <div class="mission-head"><div><small id="missionOverlayKicker">MISSION DE TRAVAIL</small><b id="missionOverlayTitle">Service au café</b></div><button id="missionQuit" class="close-btn" aria-label="Quitter la mission">✕</button></div>
+      <div id="missionOverlayBody" class="mission-body"></div>
+    </div>
+  </div>
+
+  <!-- MENU PAUSE -->
+  <div id="menuOverlay" class="overlay hidden" role="dialog" aria-label="Menu">
+    <div class="menu-panel">
+      <div class="menu-head"><div><small>REAL LIFE RP</small><b>Menu du personnage</b></div><button id="menuClose" class="close-btn" aria-label="Reprendre">✕</button></div>
+      <div id="menuBody" class="menu-body"></div>
+    </div>
+  </div>
+
+  <!-- CRÉATION DE PERSONNAGE -->
+  <div id="createOverlay" class="overlay hidden" role="dialog" aria-label="Créer un personnage">
+    <div class="create-panel">
+      <div class="create-head"><div><small>NOUVELLE VIE</small><b>Créez votre personnage</b></div><button id="createClose" class="close-btn" aria-label="Fermer">✕</button></div>
+      <div class="create-body">
+        <div class="create-preview"><canvas id="createAvatar" width="240" height="240"></canvas><div class="create-preview-name" id="createPreviewName">Alex Moreau</div><small>27 ans · Nouveau départ à Nova-Vie</small></div>
+        <div class="create-form">
+          <label>Prénom<input id="createFirst" maxlength="16" value="Alex" autocomplete="off"></label>
+          <label>Nom<input id="createLast" maxlength="18" value="Moreau" autocomplete="off"></label>
+          <div class="swatch-row"><span>Teint</span><div id="swatchSkin" class="swatches"></div></div>
+          <div class="swatch-row"><span>Cheveux</span><div id="swatchHair" class="swatches"></div></div>
+          <div class="swatch-row"><span>Tenue</span><div id="swatchShirt" class="swatches"></div></div>
+          <div class="swatch-row"><span>Pantalon</span><div id="swatchPants" class="swatches"></div></div>
+          <button id="createStart" class="btn btn-primary btn-compact"><span class="btn-label"><b>Commencer ma vie</b><small>Alex Moreau · Livreur · 2 100 €</small></span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONFIRMATION -->
+  <div id="confirmOverlay" class="overlay hidden" role="dialog" aria-label="Confirmation">
+    <div class="confirm-panel">
+      <div class="confirm-icon" id="confirmIcon">⚠️</div>
+      <b id="confirmTitle">Confirmer</b>
+      <p id="confirmText">Voulez-vous continuer ?</p>
+      <div class="confirm-actions"><button id="confirmCancel" class="btn btn-ghost btn-compact">Annuler</button><button id="confirmOk" class="btn btn-primary btn-compact">Confirmer</button></div>
+    </div>
+  </div>
+
+  <div id="rotateHint" class="rotate-hint hidden">📱 Passez en mode paysage pour une vue plus large — le jeu reste jouable en portrait.</div>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
