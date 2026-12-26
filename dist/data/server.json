@@ -23,12 +23,18 @@
       "properties": [],
       "x": 0,
       "y": 0,
-      "updatedAt": 1798285759855
+      "updatedAt": 1798286172235
     }
   },
   "transactions": [],
   "sanctions": [],
   "logs": [
+    {
+      "id": "zu6i1r0y",
+      "type": "connexion",
+      "text": "Alex Martin a rejoint Nova City",
+      "time": "2026-12-26T11:56:12.235Z"
+    },
     {
       "id": "mtacquws",
       "type": "connexion",
