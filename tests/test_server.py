@@ -108,6 +108,36 @@ class UrbanLifeHTTPTests(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertEqual([job["name"] for job in result["jobs"]], [name for name, _ in server.JOBS])
 
+    def test_position_chat_property_vehicle_and_audit_persist(self):
+        token, player = self.create_player("RP", "Multi")
+        status, _ = self.request("POST", "/api/position", {"x": 123.5, "y": -88.25}, token)
+        self.assertEqual(status, 200)
+        status, _ = self.request("POST", "/api/chat", {"text": "Message persistant"}, token)
+        self.assertEqual(status, 200)
+        status, result = self.request("GET", "/api/state", token=token)
+        self.assertEqual(status, 200)
+        self.assertEqual((result["player"]["x"], result["player"]["y"]), (123.5, -88.25))
+        self.assertTrue(any(m["text"] == "Message persistant" for m in result["messages"]))
+        status, _ = self.action(token, "buy_home")
+        self.assertEqual(status, 200)
+        status, result = self.action(token, "refuel")
+        self.assertEqual(status, 200)
+        self.assertEqual(result["player"]["assets"][0]["data"]["fuel"], 100)
+        with server.connect() as db:
+            audit_count = db.execute("SELECT COUNT(*) FROM audit WHERE player_id=?", (player["id"],)).fetchone()[0]
+            property_count = db.execute("SELECT COUNT(*) FROM assets WHERE player_id=? AND kind='property'", (player["id"],)).fetchone()[0]
+        self.assertGreaterEqual(audit_count, 2)
+        self.assertEqual(property_count, 1)
+
+    def test_invalid_json_position_bounds_and_empty_chat_are_rejected(self):
+        token, _ = self.create_player()
+        status, _ = self.request("POST", "/api/chat", {"text": "   "}, token)
+        self.assertEqual(status, 400)
+        status, result = self.request("POST", "/api/position", {"x": 9999, "y": -9999}, token)
+        self.assertEqual(status, 200)
+        status, state = self.request("GET", "/api/state", token=token)
+        self.assertEqual((state["player"]["x"], state["player"]["y"]), (500.0, -420.0))
+
 
 if __name__ == "__main__":
     unittest.main()

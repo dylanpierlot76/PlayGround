@@ -59,7 +59,14 @@ class Handler(BaseHTTPRequestHandler):
         if os.environ.get("URBANLIFE_LOG"): super().log_message(fmt, *args)
     def send_json(self, data, status=200):
         raw=json.dumps(data,ensure_ascii=False).encode()
-        self.send_response(status); self.send_header("Content-Type","application/json; charset=utf-8"); self.send_header("Content-Length",str(len(raw))); self.send_header("Cache-Control","no-store"); self.end_headers(); self.wfile.write(raw)
+        self.send_response(status)
+        self.send_header("Content-Type","application/json; charset=utf-8")
+        self.send_header("Content-Length",str(len(raw)))
+        self.send_header("Cache-Control","no-store")
+        self.send_header("X-Content-Type-Options","nosniff")
+        self.send_header("X-Frame-Options","DENY")
+        self.end_headers()
+        self.wfile.write(raw)
     def body(self):
         try:
             length = int(self.headers.get("Content-Length", 0))
@@ -90,12 +97,37 @@ class Handler(BaseHTTPRequestHandler):
                 except RequestError as e: return self.send_json({"error":e.message},e.status)
         return self.static(path)
     def static(self,path):
-        name="index.html" if path in ("/","/") else path.lstrip("/")
+        name="index.html" if path == "/" else path.lstrip("/")
         target=(ROOT/name).resolve()
         if ROOT not in target.parents and target!=ROOT: return self.send_json({"error":"Introuvable"},404)
         if not target.is_file(): return self.send_json({"error":"Introuvable"},404)
         data=target.read_bytes(); typ="text/html; charset=utf-8" if target.suffix==".html" else "application/octet-stream"
-        self.send_response(200);self.send_header("Content-Type",typ);self.send_header("Content-Length",str(len(data)));self.end_headers();self.wfile.write(data)
+        self.send_response(200)
+        self.send_header("Content-Type",typ)
+        self.send_header("Content-Length",str(len(data)))
+        self.send_header("Cache-Control","no-cache")
+        self.send_header("X-Content-Type-Options","nosniff")
+        self.send_header("X-Frame-Options","DENY")
+        self.end_headers()
+        self.wfile.write(data)
+    def do_HEAD(self):
+        path=urlparse(self.path).path
+        name="index.html" if path == "/" else path.lstrip("/")
+        target=(ROOT/name).resolve()
+        if ROOT not in target.parents and target!=ROOT:
+            return self.send_json({"error":"Introuvable"},404)
+        if not target.is_file():
+            return self.send_json({"error":"Introuvable"},404)
+        data=target.read_bytes()
+        typ="text/html; charset=utf-8" if target.suffix==".html" else "application/octet-stream"
+        self.send_response(200)
+        self.send_header("Content-Type",typ)
+        self.send_header("Content-Length",str(len(data)))
+        self.send_header("Cache-Control","no-cache")
+        self.send_header("X-Content-Type-Options","nosniff")
+        self.send_header("X-Frame-Options","DENY")
+        self.end_headers()
+
     def do_POST(self):
         path=urlparse(self.path).path
         try:
@@ -184,6 +216,6 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_json({"error":"Paramètres invalides"},400)
 
 if __name__=="__main__":
-    init_db(); host=os.environ.get("HOST","127.0.0.1");port=int(os.environ.get("PORT","3002"))
+    init_db(); host=os.environ.get("HOST","0.0.0.0");port=int(os.environ.get("PORT","3002"))
     print(f"UrbanLife RP running at http://{host}:{port} · SQLite: {DB}",flush=True)
     ThreadingHTTPServer((host,port),Handler).serve_forever()
