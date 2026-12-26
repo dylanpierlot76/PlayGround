@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#111715" />
+  <title>Rives — Une vie à écrire</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="game-shell">
+    <canvas id="world" aria-label="Ville de Rives, monde explorable"></canvas>
+    <div class="world-vignette"></div>
+
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Rives, accueil"><span class="brand-mark">R</span><span>RIVES<span class="brand-sub">VOTRE VILLE, VOTRE HISTOIRE</span></span></a>
+      <div class="location-pill"><span class="live-dot"></span><span id="districtName">QUARTIER DES HALLES</span><span class="location-sep">/</span><span id="weatherText">ÉCLAIRCIES</span></div>
+      <div class="top-actions">
+        <div class="clock"><span id="gameClock">08:24</span><small id="gameDate">LUN. 14 JUIN</small></div>
+        <button class="icon-btn" id="saveButton" title="Sauvegarder" aria-label="Sauvegarder">↧</button>
+        <button class="avatar-button" id="profileButton" title="Mon profil"><span id="avatarInitials">JL</span></button>
+      </div>
+    </header>
+
+    <aside class="left-rail">
+      <button class="rail-btn active" data-panel="overview" title="Vue d'ensemble"><span>⌂</span><small>VILLE</small></button>
+      <button class="rail-btn" data-panel="phone" title="Téléphone"><span>▯</span><small>TÉL.</small><i class="notification-dot"></i></button>
+      <button class="rail-btn" data-panel="work" title="Carrière"><span>▤</span><small>TRAVAIL</small></button>
+      <button class="rail-btn" data-panel="map" title="Carte"><span>⌖</span><small>CARTE</small></button>
+      <button class="rail-btn" data-panel="life" title="Personnage"><span>◉</span><small>MOI</small></button>
+      <div class="rail-bottom"><button class="rail-btn" id="settingsButton" title="Paramètres"><span>⚙</span><small>OPTIONS</small></button></div>
+    </aside>
+
+    <section class="hud-left">
+      <div class="welcome-line">BONJOUR, <span id="welcomeName">JULES</span></div>
+      <h1 id="dayHeadline">Une nouvelle<br>journée s'offre à vous.</h1>
+      <div class="cash-card"><div><span class="eyebrow">SOLDE DISPONIBLE</span><strong id="cashBalance">1 250 <small>€</small></strong></div><span class="cash-icon">↗</span></div>
+      <div class="needs-card">
+        <div class="card-heading"><span>VOTRE ÉTAT</span><span class="status-ok"><i></i> EN FORME</span></div>
+        <div class="need-row"><span class="need-symbol">♡</span><span>Santé</span><div class="need-meter"><i id="healthMeter" style="width:92%"></i></div><b id="healthValue">92</b></div>
+        <div class="need-row"><span class="need-symbol">◒</span><span>Énergie</span><div class="need-meter energy"><i id="energyMeter" style="width:78%"></i></div><b id="energyValue">78</b></div>
+        <div class="need-row"><span class="need-symbol">⌁</span><span>Humeur</span><div class="need-meter mood"><i id="moodMeter" style="width:86%"></i></div><b id="moodValue">86</b></div>
+      </div>
+      <div class="objective-card"><div class="objective-icon">✦</div><div><span class="eyebrow">VOTRE PREMIER PAS</span><strong id="objectiveTitle">Trouver votre voie</strong><p id="objectiveText">Explorez le quartier et découvrez vos possibilités.</p></div><button id="objectiveArrow" aria-label="Suivre l'objectif">↗</button></div>
+      <div class="control-hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>SE DÉPLACER</span><kbd>E</kbd><span>INTERAGIR</span></div>
+    </section>
+
+    <div class="map-tools"><button class="map-tool" id="zoomOut">−</button><span id="zoomLabel">100%</span><button class="map-tool" id="zoomIn">+</button><span class="tool-divider"></span><button class="map-tool compass" id="centerPlayer" title="Centrer sur le joueur">◎</button></div>
+    <div class="map-caption"><span class="map-caption-icon">⌖</span><span><b id="streetName">RUE DU MARCHÉ</b><small>RIVES · FRANCE</small></span></div>
+
+    <aside class="right-rail">
+      <button class="rail-btn" data-panel="inventory" title="Inventaire"><span>▧</span><small>SAC</small></button>
+      <button class="rail-btn" data-panel="contacts" title="Contacts"><span>♧</span><small>LIENS</small></button>
+      <button class="rail-btn" data-panel="journal" title="Journal"><span>☷</span><small>JOURNAL</small></button>
+    </aside>
+
+    <section class="event-toast" id="toast" aria-live="polite"><span class="toast-icon">✦</span><span id="toastMessage">Bienvenue à Rives.</span></section>
+    <button class="interact-prompt" id="interactPrompt"><span class="keycap">E</span><span id="interactText">INTERAGIR</span><span class="prompt-arrow">↗</span></button>
+
+    <nav class="bottom-nav">
+      <div class="nav-main"><button class="nav-item" data-panel="phone"><span>▯</span><small>Téléphone</small></button><button class="nav-item" data-panel="map"><span>⌖</span><small>Carte</small></button><button class="nav-item" data-panel="inventory"><span>▧</span><small>Inventaire</small></button><button class="nav-item" data-panel="work"><span>▤</span><small>Carrière</small></button><button class="nav-item" data-panel="life"><span>◉</span><small>Profil</small></button></div>
+      <div class="bottom-meta"><span class="weather-icon">☀</span><span>19° <small>ÉCLAIRCIES</small></span><span class="meta-divider"></span><span>JOUR <b id="dayCount">01</b></span><span class="meta-divider"></span><span>RÉPUTATION <b id="reputationValue">NEUTRE</b></span></div>
+    </nav>
+
+    <section class="side-panel" id="sidePanel" aria-hidden="true">
+      <div class="panel-header"><div><span class="eyebrow" id="panelEyebrow">RIVES · VOTRE ESPACE</span><h2 id="panelTitle">Téléphone</h2></div><button class="close-panel" id="closePanel" aria-label="Fermer">×</button></div>
+      <div class="panel-content" id="panelContent"></div>
+    </section>
+
+    <div class="modal-backdrop" id="introModal">
+      <div class="intro-card">
+        <div class="intro-art"><div class="intro-sun"></div><div class="intro-city"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="intro-tag">RIVES, FRANCE <span>·</span> 06:42</div></div>
+        <div class="intro-copy"><div class="eyebrow">UNE VILLE. MILLE POSSIBILITÉS.</div><h2>Votre histoire<br>commence ici.</h2><p>Rives est une petite ville qui s'éveille. Un logement vous attend, quelques économies en poche — et tout un avenir à inventer.</p>
+          <div class="character-fields"><label>VOTRE PRÉNOM<input id="nameInput" value="Jules" maxlength="18" autocomplete="given-name"></label><label>VOTRE NOM<input id="surnameInput" value="Leroy" maxlength="22" autocomplete="family-name"></label></div>
+          <div class="origin-choice"><span>VOTRE POINT DE DÉPART</span><div class="origin-option"><span class="origin-icon">⌂</span><span><b>Studio des Halles</b><small>Meublé · Centre-ville · Loyer 420 €/sem.</small></span><span class="selected-check">✓</span></div></div>
+          <button class="primary-button" id="startGame">COMMENCER MA VIE À RIVES <span>↗</span></button><div class="offline-note"><span>◉</span> Partie solo · Sauvegarde locale · Hors ligne</div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-backdrop hidden" id="profileModal"><div class="small-modal"><button class="close-panel modal-close" data-close="profileModal">×</button><div class="eyebrow">VOTRE IDENTITÉ</div><h2>Carte de résident</h2><div id="identityCard"></div><button class="secondary-button" data-panel="life">Voir mon profil complet ↗</button></div></div>
+    <div class="modal-backdrop hidden" id="settingsModal"><div class="small-modal"><button class="close-panel modal-close" data-close="settingsModal">×</button><div class="eyebrow">À VOTRE CONVENANCE</div><h2>Paramètres</h2><div class="setting-row"><span>Volume d'ambiance</span><input id="volumeSlider" type="range" min="0" max="100" value="35"></div><div class="setting-row"><span>Mode de déplacement</span><span class="setting-value">Clavier + clic</span></div><div class="setting-row"><span>Partie sauvegardée</span><span class="setting-value" id="saveStatus">Automatique</span></div><button class="secondary-button" id="resetButton">Recommencer une nouvelle vie</button></div></div>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>
