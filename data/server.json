@@ -23,12 +23,48 @@
       "properties": [],
       "x": 0,
       "y": 0,
-      "updatedAt": 1798285759855
+      "updatedAt": 1798286394322
     }
   },
   "transactions": [],
   "sanctions": [],
   "logs": [
+    {
+      "id": "vxog5sid",
+      "type": "connexion",
+      "text": "Alex Martin a rejoint Nova City",
+      "time": "2026-12-26T11:59:54.322Z"
+    },
+    {
+      "id": "qxqij0kf",
+      "type": "connexion",
+      "text": "Alex Martin a rejoint Nova City",
+      "time": "2026-12-26T11:59:54.034Z"
+    },
+    {
+      "id": "ez6hrui6",
+      "type": "connexion",
+      "text": "Alex Martin a rejoint Nova City",
+      "time": "2026-12-26T11:59:51.967Z"
+    },
+    {
+      "id": "p9f48fgg",
+      "type": "connexion",
+      "text": "Alex Martin a rejoint Nova City",
+      "time": "2026-12-26T11:59:38.776Z"
+    },
+    {
+      "id": "2nn7q2ha",
+      "type": "connexion",
+      "text": "Alex Martin a rejoint Nova City",
+      "time": "2026-12-26T11:59:36.170Z"
+    },
+    {
+      "id": "zu6i1r0y",
+      "type": "connexion",
+      "text": "Alex Martin a rejoint Nova City",
+      "time": "2026-12-26T11:56:12.235Z"
+    },
     {
       "id": "mtacquws",
       "type": "connexion",
