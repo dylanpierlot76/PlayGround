@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#10231f" />
+  <meta name="description" content="Une seconde vie à Belle-Rive — jeu de rôle urbain en monde ouvert." />
+  <title>Belle-Rive — Une seconde vie</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="game-shell">
+    <canvas id="world" aria-label="Ville de Belle-Rive, monde explorable"></canvas>
+    <div class="world-vignette"></div>
+
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Belle-Rive accueil"><span class="brand-mark">BR</span><span><b>BELLE-RIVE</b><small>UNE SECONDE VIE</small></span></a>
+      <div class="top-center"><span class="weather-icon">☀</span><span id="weather">Ensoleillé</span><i></i><span id="day-label">Lundi · 08:24</span></div>
+      <div class="top-actions"><button class="icon-btn" id="map-btn" aria-label="Carte">⌖</button><button class="icon-btn" id="phone-btn" aria-label="Téléphone">▣<span class="notification-dot"></span></button><button class="avatar-btn" id="profile-btn"><span id="avatar-initials">ML</span><span class="avatar-name" id="avatar-name">Maya Laurent</span><span class="chevron">⌄</span></button></div>
+    </header>
+
+    <section class="hud-left">
+      <div class="cash-card"><div class="cash-icon">€</div><div><small>PORTEFEUILLE</small><strong id="cash-value">450 €</strong></div><span class="cash-sep"></span><div><small>BANQUE</small><strong class="bank-value" id="bank-value">2 400 €</strong></div></div>
+      <div class="needs-card">
+        <div class="needs-title"><span>ÉTAT DE VIE</span><span id="mood-label">De bonne humeur</span></div>
+        <div class="need-row"><span class="need-icon">♡</span><span class="need-name">Santé</span><div class="meter"><i id="health-meter" class="health"></i></div><b id="health-val">100</b></div>
+        <div class="need-row"><span class="need-icon">◒</span><span class="need-name">Énergie</span><div class="meter"><i id="energy-meter" class="energy"></i></div><b id="energy-val">82</b></div>
+        <div class="need-row"><span class="need-icon">◉</span><span class="need-name">Faim</span><div class="meter"><i id="hunger-meter" class="hunger"></i></div><b id="hunger-val">76</b></div>
+        <div class="need-row"><span class="need-icon">◌</span><span class="need-name">Soif</span><div class="meter"><i id="thirst-meter" class="thirst"></i></div><b id="thirst-val">68</b></div>
+      </div>
+      <div class="quest-card" id="quest-card"><span class="quest-pin">✦</span><div><small>OBJECTIF DU JOUR</small><b id="quest-title">Prenez vos marques</b><span id="quest-copy">Rendez-vous à l'agence pour trouver un emploi.</span></div><button id="quest-track" aria-label="Suivre l'objectif">↗</button></div>
+    </section>
+
+    <div class="location-pill"><span class="location-dot"></span><span id="location-name">Quartier des Tilleuls</span><span class="location-divider">/</span><span id="nearby-label">Belle-Rive</span></div>
+    <div class="toast" id="toast" role="status"></div>
+
+    <section class="interaction" id="interaction" hidden><span class="interaction-key">E</span><span id="interaction-label">Interagir</span><button id="interact-btn">Parler <b>↗</b></button></section>
+
+    <nav class="side-nav" aria-label="Menu du jeu">
+      <button class="nav-item active" data-screen="character"><span>◉</span><small>Moi</small></button>
+      <button class="nav-item" data-screen="jobs"><span>▤</span><small>Emploi</small><i class="nav-alert"></i></button>
+      <button class="nav-item" data-screen="inventory"><span>▦</span><small>Sac</small></button>
+      <button class="nav-item" data-screen="journal"><span>✧</span><small>Journal</small></button>
+      <div class="nav-divider"></div>
+      <button class="nav-item" id="save-btn"><span>⤓</span><small>Sauver</small></button>
+      <button class="nav-item" id="settings-btn"><span>⚙</span><small>Options</small></button>
+    </nav>
+
+    <div class="mobile-controls" id="mobile-controls" aria-label="Commandes tactiles">
+      <div class="joystick" id="joystick"><div class="joy-ring"></div><div class="joy-knob" id="joy-knob"></div></div>
+      <button class="action-button" id="mobile-interact"><span>↗</span><small>AGIR</small></button>
+    </div>
+    <div class="keyboard-hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> se déplacer <span>·</span> <kbd>E</kbd> interagir <span>·</span> <kbd>M</kbd> carte <span>·</span> <kbd>J</kbd> journal</div>
+
+    <div class="modal-backdrop" id="modal-backdrop" hidden><section class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><button class="modal-close" id="modal-close" aria-label="Fermer">×</button><div id="modal-content"></div></section></div>
+  </main>
+  <script type="module" src="src/game.js"></script>
+</body>
+</html>
