@@ -66,8 +66,17 @@ public:
     UFUNCTION(BlueprintPure, Category = "Rives|Sauvegarde")
     int32 GetActiveSlot() const { return ActiveSlot; }
 
+    UFUNCTION(BlueprintPure, Category = "Rives|Sauvegarde")
+    bool DoesSlotExist(int32 SlotIndex) const;
+
     UFUNCTION(BlueprintCallable, Category = "Rives|Sauvegarde")
     void SaveActiveSlot();
+
+    UFUNCTION(BlueprintPure, Category = "Rives|Progression")
+    FString GetCurrentJobId() const { return CurrentJobId; }
+
+    UFUNCTION(BlueprintPure, Category = "Rives|Progression")
+    int32 GetCareerExperience() const { return CareerExperience; }
 
 private:
     UPROPERTY()
@@ -106,7 +115,9 @@ private:
     bool HandleAutoSave(float DeltaTime);
     bool IsValidSlot(int32 SlotIndex) const;
     FString MakeSlotName(int32 SlotIndex) const;
+    void EnsureDefaultIdentifiers();
     void RecordTransaction(const FString& Label, int64 AmountCents);
     void BroadcastStateChanged();
+    void NotifyStateChanged();
     bool ApplySaveData(const URivesSaveGame* SaveData);
 };
