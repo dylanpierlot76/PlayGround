@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NOVA ROLEPLAY</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<div id="game"><canvas id="world" aria-label="Carte du monde Nova RP"></canvas></div>
+<div id="loading"><div class="brand"><span>N</span><b>NOVA</b><em>ROLEPLAY</em></div><div class="loader"><i></i></div><p>Préparation de la ville...</p></div>
+<header class="topbar"><div class="brand small"><span>N</span><b>NOVA</b><em>ROLEPLAY</em></div><div class="server"><i></i> SERVEUR 01 <b>128ms</b></div></header>
+<div class="hud-left"><div class="identity"><div class="avatar">A</div><div><b id="hudName">Alex Martin</b><small><span id="hudJob">Sans emploi</span> · Grade 1</small></div></div><div class="bars"><div><span>♥</span><i><b id="healthBar" style="width:100%"></b></i></div><div><span>◆</span><i><b id="armorBar" style="width:35%"></b></i></div></div></div>
+<div class="vitals"><div><span>◉</span><small>Faim</small><b id="hunger">85%</b></div><div><span>💧</span><small>Soif</small><b id="thirst">72%</b></div><div><span>☾</span><small>Sommeil</small><b id="sleep">60%</b></div></div>
+<div class="hud-money"><small>SOLDE BANCAIRE</small><b id="bank">€ 24 500</b></div>
+<div class="compass"><span>SW</span><b>W</b><i></i><b>N</b><i></i><b>E</b><span>NE</span></div>
+<nav class="dock" id="dock">
+<button data-panel="phone" title="Téléphone"><span>▣</span><small>F1</small></button><button data-panel="inventory" title="Inventaire"><span>▦</span><small>F2</small></button><button data-panel="jobs" title="Métiers"><span>♙</span><small>F3</small></button><button data-panel="vehicle" title="Véhicule"><span>◆</span><small>F4</small></button><button data-panel="map" title="Carte"><span>⌖</span><small>F5</small></button><button data-panel="admin" title="Administration"><span>⚙</span><small>F6</small></button>
+</nav>
+<div id="panelBackdrop"></div><aside id="panel"><header><div><small>NOVA</small><h2 id="panelTitle">TÉLÉPHONE</h2></div><button id="panelClose">×</button></header><main id="panelBody"></main></aside>
+<div id="interact"><kbd>E</kbd><span id="interactText">Ouvrir le menu</span></div>
+<div id="toast"></div>
+<script src="app.js"></script></body></html>
