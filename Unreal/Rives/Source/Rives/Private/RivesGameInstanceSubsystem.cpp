@@ -2,12 +2,12 @@
 
 #include "Containers/Ticker.h"
 #include "Kismet/GameplayStatics.h"
+#include "RivesRules.h"
 #include "RivesSaveGame.h"
 
 namespace RivesSave
 {
     constexpr int32 CurrentVersion = 1;
-    constexpr int32 MaxTransactions = 50;
     constexpr float AutoSaveIntervalSeconds = 120.0f;
 }
 
@@ -15,20 +15,24 @@ void URivesGameInstanceSubsystem::Initialize(FSubsystemCollectionBase& Collectio
 {
     Super::Initialize(Collection);
 
-    const bool bLoadedSave = UGameplayStatics::DoesSaveGameExist(MakeSlotName(ActiveSlot), 0) && LoadSlot(ActiveSlot);
+    const FString SlotName = MakeSlotName(ActiveSlot);
+    const bool bSaveExists = UGameplayStatics::DoesSaveGameExist(SlotName, 0);
+    const bool bLoadedSave = bSaveExists && LoadSlot(ActiveSlot);
+
     if (!bLoadedSave)
     {
-        if (Character.IdentityNumber.IsEmpty())
-        {
-            Character.IdentityNumber = FString::Printf(TEXT("RIV-%08d"), FMath::RandRange(0, 99999999));
-        }
-        if (AccountNumber.IsEmpty())
-        {
-            AccountNumber = FString::Printf(TEXT("RIVES-%04d-%04d-%04d"),
-                FMath::RandRange(0, 9999), FMath::RandRange(0, 9999), FMath::RandRange(0, 9999));
-        }
+        EnsureDefaultIdentifiers();
 
-        SaveSlot(ActiveSlot, TEXT("Sauvegarde automatique"));
+        if (!bSaveExists)
+        {
+            SaveSlot(ActiveSlot, TEXT("Nouvelle partie"));
+        }
+        else
+        {
+            // Never overwrite an unreadable or unsupported save silently.
+            UE_LOG(LogTemp, Warning, TEXT("Sauvegarde Rives illisible dans %s : nouvelle partie en mémoire sans écrasement immédiat."), *SlotName);
+            bDirty = false;
+        }
     }
 
     AutoSaveTickerHandle = FTSTicker::GetCoreTicker().AddTicker(
@@ -48,7 +52,7 @@ void URivesGameInstanceSubsystem::Deinitialize()
     Super::Deinitialize();
 }
 
-bool URivesGameInstanceSubsystem::HandleAutoSave(float DeltaTime)
+bool URivesGameInstanceSubsystem::HandleAutoSave(float)
 {
     SaveActiveSlot();
     return true;
@@ -58,13 +62,13 @@ bool URivesGameInstanceSubsystem::CreateCharacter(const FString& FirstName, cons
 {
     const FString CleanFirstName = FirstName.TrimStartAndEnd();
     const FString CleanLastName = LastName.TrimStartAndEnd();
-    if (CleanFirstName.IsEmpty() || CleanLastName.IsEmpty() || Age < 18 || Age > 100)
+    if (CleanFirstName.IsEmpty() || CleanLastName.IsEmpty() || !FRivesRules::IsValidAge(Age) || !FRivesRules::IsValidSex(Sex))
     {
         return false;
     }
 
-    Character.FirstName = CleanFirstName.Left(32);
-    Character.LastName = CleanLastName.Left(32);
+    Character.FirstName = CleanFirstName.Left(FRivesRules::MaxNameLength);
+    Character.LastName = CleanLastName.Left(FRivesRules::MaxNameLength);
     Character.Age = Age;
     Character.Sex = Sex;
     Character.IdentityNumber = FString::Printf(TEXT("RIV-%08d"), FMath::RandRange(0, 99999999));
@@ -81,17 +85,24 @@ bool URivesGameInstanceSubsystem::SetNeed(const ERivesNeedType Need, const float
         return false;
     }
 
-    const float ClampedValue = FMath::Clamp(Value, 0.0f, 100.0f);
+    float* Target = nullptr;
     switch (Need)
     {
-    case ERivesNeedType::Faim: Needs.Hunger = ClampedValue; break;
-    case ERivesNeedType::Soif: Needs.Thirst = ClampedValue; break;
-    case ERivesNeedType::Energie: Needs.Energy = ClampedValue; break;
-    case ERivesNeedType::Hygiene: Needs.Hygiene = ClampedValue; break;
-    case ERivesNeedType::Sante: Needs.Health = ClampedValue; break;
+    case ERivesNeedType::Faim: Target = &Needs.Hunger; break;
+    case ERivesNeedType::Soif: Target = &Needs.Thirst; break;
+    case ERivesNeedType::Energie: Target = &Needs.Energy; break;
+    case ERivesNeedType::Hygiene: Target = &Needs.Hygiene; break;
+    case ERivesNeedType::Sante: Target = &Needs.Health; break;
     default: return false;
     }
 
+    const float ClampedValue = FMath::Clamp(Value, 0.0f, 100.0f);
+    if (FMath::IsNearlyEqual(*Target, ClampedValue))
+    {
+        return true;
+    }
+
+    *Target = ClampedValue;
     BroadcastStateChanged();
     return true;
 }
@@ -133,8 +144,12 @@ bool URivesGameInstanceSubsystem::CreditSalary(const int64 AmountCents, const FS
         return false;
     }
 
+    const FString CleanLabel = JobLabel.TrimStartAndEnd();
+    const FString DisplayLabel = CleanLabel.IsEmpty()
+        ? TEXT("Salaire")
+        : FString::Printf(TEXT("Salaire — %s"), *CleanLabel.Left(FRivesRules::MaxJobLabelLength));
     BankCents += AmountCents;
-    RecordTransaction(FString::Printf(TEXT("Salaire — %s"), *JobLabel), AmountCents);
+    RecordTransaction(DisplayLabel, AmountCents);
     BroadcastStateChanged();
     SaveActiveSlot();
     return true;
@@ -172,6 +187,7 @@ bool URivesGameInstanceSubsystem::SaveSlot(const int32 SlotIndex, const FString&
         ActiveSlot = SlotIndex;
         bDirty = false;
         UE_LOG(LogTemp, Log, TEXT("Sauvegarde Rives effectuée : %s (%s)"), *SlotName, *FriendlyName);
+        NotifyStateChanged();
     }
     else
     {
@@ -196,9 +212,8 @@ bool URivesGameInstanceSubsystem::LoadSlot(const int32 SlotIndex)
     }
 
     ActiveSlot = SlotIndex;
-    BroadcastStateChanged();
-    // Loading notifies UI listeners but must not immediately mark the loaded slot dirty.
     bDirty = false;
+    NotifyStateChanged();
     return true;
 }
 
@@ -210,14 +225,32 @@ void URivesGameInstanceSubsystem::SaveActiveSlot()
     }
 }
 
+bool URivesGameInstanceSubsystem::DoesSlotExist(const int32 SlotIndex) const
+{
+    return IsValidSlot(SlotIndex) && UGameplayStatics::DoesSaveGameExist(MakeSlotName(SlotIndex), 0);
+}
+
 bool URivesGameInstanceSubsystem::IsValidSlot(const int32 SlotIndex) const
 {
-    return SlotIndex >= 1 && SlotIndex <= 3;
+    return FRivesRules::IsValidSlot(SlotIndex);
 }
 
 FString URivesGameInstanceSubsystem::MakeSlotName(const int32 SlotIndex) const
 {
-    return FString::Printf(TEXT("RivesSlot%d"), SlotIndex);
+    return FRivesRules::MakeSlotName(SlotIndex);
+}
+
+void URivesGameInstanceSubsystem::EnsureDefaultIdentifiers()
+{
+    if (Character.IdentityNumber.IsEmpty())
+    {
+        Character.IdentityNumber = FString::Printf(TEXT("RIV-%08d"), FMath::RandRange(0, 99999999));
+    }
+    if (AccountNumber.IsEmpty())
+    {
+        AccountNumber = FString::Printf(TEXT("RIVES-%04d-%04d-%04d"),
+            FMath::RandRange(0, 9999), FMath::RandRange(0, 9999), FMath::RandRange(0, 9999));
+    }
 }
 
 void URivesGameInstanceSubsystem::RecordTransaction(const FString& Label, const int64 AmountCents)
@@ -228,9 +261,9 @@ void URivesGameInstanceSubsystem::RecordTransaction(const FString& Label, const 
     Transaction.AmountCents = AmountCents;
     Transaction.BalanceAfterCents = BankCents;
     Transactions.Insert(Transaction, 0);
-    if (Transactions.Num() > RivesSave::MaxTransactions)
+    if (Transactions.Num() > FRivesRules::MaxTransactions)
     {
-        Transactions.SetNum(RivesSave::MaxTransactions);
+        Transactions.SetNum(FRivesRules::MaxTransactions);
     }
     bDirty = true;
 }
@@ -241,6 +274,11 @@ void URivesGameInstanceSubsystem::BroadcastStateChanged()
     OnStateChanged.Broadcast();
 }
 
+void URivesGameInstanceSubsystem::NotifyStateChanged()
+{
+    OnStateChanged.Broadcast();
+}
+
 bool URivesGameInstanceSubsystem::ApplySaveData(const URivesSaveGame* SaveData)
 {
     if (!SaveData || SaveData->SaveVersion != RivesSave::CurrentVersion || SaveData->CashCents < 0 || SaveData->BankCents < 0)
@@ -248,21 +286,62 @@ bool URivesGameInstanceSubsystem::ApplySaveData(const URivesSaveGame* SaveData)
         return false;
     }
 
-    bCharacterCreated = SaveData->bCharacterCreated;
-    Character = SaveData->Character;
-    Needs = SaveData->Needs;
+    // Validate and sanitize into locals first so a rejected save never leaves partial state.
+    FRivesCharacterProfile LoadedCharacter = SaveData->Character;
+    FRivesNeeds LoadedNeeds = SaveData->Needs;
+    TArray<FRivesTransaction> LoadedTransactions = SaveData->Transactions;
+    FString LoadedAccountNumber = SaveData->AccountNumber.TrimStartAndEnd();
+    FString LoadedJobId = SaveData->CurrentJobId.TrimStartAndEnd();
+    const int32 LoadedCareerExperience = FMath::Max(0, SaveData->CareerExperience);
+    bool bLoadedCharacterCreated = SaveData->bCharacterCreated;
+
+    const FRivesNeeds DefaultNeeds;
+    LoadedNeeds.Hunger = FRivesRules::SanitizeNeed(LoadedNeeds.Hunger, DefaultNeeds.Hunger);
+    LoadedNeeds.Thirst = FRivesRules::SanitizeNeed(LoadedNeeds.Thirst, DefaultNeeds.Thirst);
+    LoadedNeeds.Energy = FRivesRules::SanitizeNeed(LoadedNeeds.Energy, DefaultNeeds.Energy);
+    LoadedNeeds.Hygiene = FRivesRules::SanitizeNeed(LoadedNeeds.Hygiene, DefaultNeeds.Hygiene);
+    LoadedNeeds.Health = FRivesRules::SanitizeNeed(LoadedNeeds.Health, DefaultNeeds.Health);
+
+    LoadedCharacter.FirstName = LoadedCharacter.FirstName.TrimStartAndEnd().Left(FRivesRules::MaxNameLength);
+    LoadedCharacter.LastName = LoadedCharacter.LastName.TrimStartAndEnd().Left(FRivesRules::MaxNameLength);
+    LoadedCharacter.Age = FMath::Clamp(LoadedCharacter.Age, FRivesRules::MinAge, FRivesRules::MaxAge);
+    if (!FRivesRules::IsValidSex(LoadedCharacter.Sex))
+    {
+        LoadedCharacter.Sex = ERivesSex::NonRenseigne;
+    }
+    LoadedCharacter.Reputation = FMath::Clamp(LoadedCharacter.Reputation, -1000, 1000);
+    if (LoadedCharacter.IdentityNumber.IsEmpty())
+    {
+        LoadedCharacter.IdentityNumber = FString::Printf(TEXT("RIV-%08d"), FMath::RandRange(0, 99999999));
+    }
+    if (bLoadedCharacterCreated && (LoadedCharacter.FirstName.IsEmpty() || LoadedCharacter.LastName.IsEmpty()))
+    {
+        bLoadedCharacterCreated = false;
+    }
+
+    if (LoadedAccountNumber.IsEmpty())
+    {
+        LoadedAccountNumber = FString::Printf(TEXT("RIVES-%04d-%04d-%04d"),
+            FMath::RandRange(0, 9999), FMath::RandRange(0, 9999), FMath::RandRange(0, 9999));
+    }
+
+    if (LoadedTransactions.Num() > FRivesRules::MaxTransactions)
+    {
+        LoadedTransactions.SetNum(FRivesRules::MaxTransactions);
+    }
+    for (FRivesTransaction& Transaction : LoadedTransactions)
+    {
+        Transaction.BalanceAfterCents = FMath::Max<int64>(0, Transaction.BalanceAfterCents);
+    }
+
+    bCharacterCreated = bLoadedCharacterCreated;
+    Character = LoadedCharacter;
+    Needs = LoadedNeeds;
     CashCents = SaveData->CashCents;
     BankCents = SaveData->BankCents;
-    AccountNumber = SaveData->AccountNumber;
-    Transactions = SaveData->Transactions;
-    CurrentJobId = SaveData->CurrentJobId;
-    CareerExperience = SaveData->CareerExperience;
-
-    // Clamp persisted values defensively in case a save was edited or partially corrupted.
-    Needs.Hunger = FMath::Clamp(Needs.Hunger, 0.0f, 100.0f);
-    Needs.Thirst = FMath::Clamp(Needs.Thirst, 0.0f, 100.0f);
-    Needs.Energy = FMath::Clamp(Needs.Energy, 0.0f, 100.0f);
-    Needs.Hygiene = FMath::Clamp(Needs.Hygiene, 0.0f, 100.0f);
-    Needs.Health = FMath::Clamp(Needs.Health, 0.0f, 100.0f);
+    AccountNumber = LoadedAccountNumber;
+    Transactions = MoveTemp(LoadedTransactions);
+    CurrentJobId = MoveTemp(LoadedJobId);
+    CareerExperience = LoadedCareerExperience;
     return true;
 }
