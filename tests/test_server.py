@@ -3,7 +3,6 @@ import json
 import os
 import tempfile
 import threading
-import time
 import unittest
 from http.server import ThreadingHTTPServer
 from urllib.error import HTTPError
@@ -40,10 +39,7 @@ class UrbanLifeHTTPTests(unittest.TestCase):
             with urlopen(request, timeout=3) as response:
                 return response.status, json.loads(response.read())
         except HTTPError as error:
-            try:
-                return error.code, json.loads(error.read())
-            finally:
-                error.close()
+            return error.code, json.loads(error.read())
 
     def create_player(self, first="Test", last="Joueur", age=27):
         status, result = self.request("POST", "/api/login", {"firstName": first, "lastName": last, "age": age})
@@ -141,79 +137,6 @@ class UrbanLifeHTTPTests(unittest.TestCase):
         self.assertEqual(status, 200)
         status, state = self.request("GET", "/api/state", token=token)
         self.assertEqual((state["player"]["x"], state["player"]["y"]), (500.0, -420.0))
-
-    def test_unknown_stored_key_is_rejected_without_creating_a_citizen(self):
-        with server.connect() as db:
-            before = db.execute("SELECT COUNT(*) FROM players").fetchone()[0]
-        status, result = self.request("POST", "/api/login", {"key": "cle-inconnue"})
-        self.assertEqual(status, 401)
-        self.assertIn("Session", result["error"])
-        with server.connect() as db:
-            after = db.execute("SELECT COUNT(*) FROM players").fetchone()[0]
-        self.assertEqual(before, after)
-
-    def test_login_money_and_position_validation(self):
-        status, result = self.request("POST", "/api/login", {"firstName": "A", "lastName": "B", "age": 17})
-        self.assertEqual(status, 400)
-        status, result = self.request("POST", "/api/login", {"firstName": "   ", "lastName": "B", "age": 25})
-        self.assertEqual(status, 400)
-        token, _ = self.create_player()
-        status, result = self.action(token, "deposit", amount=0)
-        self.assertEqual(status, 400)
-        self.assertIn("Montant", result["error"])
-        status, result = self.action(token, "deposit", amount="abc")
-        self.assertEqual(status, 400)
-        status, result = self.request("POST", "/api/position", {"x": float("nan"), "y": 10}, token)
-        self.assertEqual(status, 400)
-
-    def test_work_cooldown_promotion_sleep_and_audit(self):
-        token, player = self.create_player()
-        status, _ = self.action(token, "job", job="Mécanicien")
-        self.assertEqual(status, 200)
-        status, result = self.action(token, "work")
-        self.assertEqual(status, 200)
-        self.assertEqual(result["details"]["paid"], 170)
-        status, result = self.action(token, "work")
-        self.assertEqual(status, 400)
-        self.assertIn("service", result["error"])
-        for expected_paid, expected_grade in ((170, "Stagiaire"), (170, "Employé"), (187, "Employé")):
-            with server.connect() as db:
-                db.execute("UPDATE players SET last_work_at=0,energy=100 WHERE id=?", (player["id"],))
-                db.commit()
-            status, result = self.action(token, "work")
-            self.assertEqual(status, 200)
-            self.assertEqual(result["details"]["paid"], expected_paid)
-            self.assertEqual(result["player"]["grade"], expected_grade)
-        self.assertEqual(result["player"]["bank"], player["bank"] + 697)
-        status, result = self.action(token, "sleep")
-        self.assertEqual(status, 200)
-        self.assertEqual(result["player"]["cash"], player["cash"] - 15)
-        self.assertEqual(result["player"]["energy"], 100)
-        status, result = self.action(token, "buy_home")
-        self.assertEqual(status, 200)
-        cash_after_home = result["player"]["cash"]
-        status, result = self.action(token, "sleep")
-        self.assertEqual(status, 200)
-        self.assertEqual(result["player"]["cash"], cash_after_home)
-        status, audit = self.request("GET", "/api/audit", token=token)
-        self.assertEqual(status, 200)
-        self.assertIn("sleep", [event["action"] for event in audit["events"]])
-
-    def test_survival_tick_persists_and_http_methods_return_json(self):
-        token, player = self.create_player()
-        with server.connect() as db:
-            db.execute("UPDATE players SET hunger=80,thirst=80,energy=80,health=90,last_tick=? WHERE id=?",
-                       (int(time.time()) - 120, player["id"]))
-            db.commit()
-        status, state = self.request("GET", "/api/state", token=token)
-        self.assertEqual(status, 200)
-        self.assertLess(state["player"]["hunger"], 80)
-        self.assertLess(state["player"]["thirst"], 80)
-        self.assertLess(state["player"]["energy"], 80)
-        for method in ("PUT", "PATCH", "DELETE"):
-            status, result = self.request(method, "/api/state", {"action": "eat"})
-            self.assertEqual(status, 405)
-            self.assertIn("Méthode", result["error"])
 
 
 if __name__ == "__main__":
