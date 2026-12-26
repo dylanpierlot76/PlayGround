@@ -128,6 +128,13 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("X-Frame-Options","DENY")
         self.end_headers()
 
+    def method_not_allowed(self):
+        self.send_json({"error":"Méthode HTTP non autorisée"},405)
+
+    do_PUT = method_not_allowed
+    do_PATCH = method_not_allowed
+    do_DELETE = method_not_allowed
+
     def do_POST(self):
         path=urlparse(self.path).path
         try:
