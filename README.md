@@ -16,3 +16,8 @@
 - 👤 [Explore the creator's projects](https://go.ondev.store/dylanpierlot76).
 - 🌍 [Create with OMGithub](https://go.ondev.store/).
 <!-- omgithub:readme:end -->
+
+## Développement Unreal Engine 5
+
+Une base native UE 5.4 a été ajoutée dans [`Unreal/Rives`](Unreal/Rives). Elle démarre les systèmes C++ d'identité, besoins, économie et sauvegardes locales, ainsi qu'un personnage de déplacement caméra 1re/3e personne. Ce n'est pas encore le jeu complet ni un monde ouvert fini. Architecture, ouverture du projet et plan de vérification : [`Unreal/Rives/README.md`](Unreal/Rives/README.md).
+
