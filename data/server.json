@@ -1,0 +1,73 @@
+{
+  "players": {
+    "alex-martin": {
+      "id": "alex-martin",
+      "name": "Alex Martin",
+      "job": "Sans emploi",
+      "bank": 24000,
+      "cash": 850,
+      "level": 1,
+      "health": 100,
+      "inventory": [
+        "Carte",
+        "Téléphone",
+        "Clés"
+      ],
+      "vehicle": null,
+      "properties": [],
+      "x": 0,
+      "y": 0,
+      "updatedAt": 1798285731927
+    },
+    "sam-test": {
+      "id": "sam-test",
+      "name": "Sam Test",
+      "job": "Sans emploi",
+      "bank": 3500,
+      "cash": 300,
+      "level": 1,
+      "health": 100,
+      "inventory": [
+        "Carte",
+        "Téléphone",
+        "Clés"
+      ],
+      "vehicle": null,
+      "properties": [],
+      "x": 0,
+      "y": 0,
+      "updatedAt": 1798285731933
+    }
+  },
+  "transactions": [
+    {
+      "id": "8uisj9xe",
+      "from": "alex-martin",
+      "to": "sam-test",
+      "amount": 500,
+      "time": 1798285731939
+    }
+  ],
+  "sanctions": [],
+  "logs": [
+    {
+      "id": "lntuf156",
+      "type": "transaction",
+      "text": "Alex Martin a envoyé 500 € à Sam Test",
+      "time": "2026-12-26T11:48:51.939Z"
+    },
+    {
+      "id": "8hjqy9zd",
+      "type": "connexion",
+      "text": "Sam Test a rejoint Nova City",
+      "time": "2026-12-26T11:48:51.933Z"
+    },
+    {
+      "id": "pbgzdg6h",
+      "type": "connexion",
+      "text": "Alex Martin a rejoint Nova City",
+      "time": "2026-12-26T11:48:51.927Z"
+    }
+  ],
+  "announcements": []
+}
