@@ -23,12 +23,24 @@
       "properties": [],
       "x": 0,
       "y": 0,
-      "updatedAt": 1798286172235
+      "updatedAt": 1798286378776
     }
   },
   "transactions": [],
   "sanctions": [],
   "logs": [
+    {
+      "id": "p9f48fgg",
+      "type": "connexion",
+      "text": "Alex Martin a rejoint Nova City",
+      "time": "2026-12-26T11:59:38.776Z"
+    },
+    {
+      "id": "2nn7q2ha",
+      "type": "connexion",
+      "text": "Alex Martin a rejoint Nova City",
+      "time": "2026-12-26T11:59:36.170Z"
+    },
     {
       "id": "zu6i1r0y",
       "type": "connexion",
